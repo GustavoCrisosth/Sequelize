@@ -1,0 +1,49 @@
+const Sequelize = require('sequelize');
+const database = require('../db');
+const Fabricante = require('./fabricante');
+const Categoria = require('./categoria');
+const CategoriaProduto = require('./categoriaProduto');
+
+const Produto = database.define('produto', {
+    id: {
+        type: Sequelize.INTEGER,
+        autoIncrement: true,
+        allowNull: false,
+        primaryKey: true
+    },
+    nome: {
+        type: Sequelize.STRING,
+        allowNull: false
+    },
+
+    preco: Sequelize.DECIMAL,
+    descricao: Sequelize.STRING
+   
+})
+
+Produto.belongsTo(Fabricante, {
+    constraint: true,
+    foreignKey: 'idFabricante'
+})
+
+Fabricante.hasMany(Produto, {
+    foreignKey: 'idFabricante'
+})
+
+Produto.belongsToMany(Categoria, {
+    through: {
+        model: CategoriaProduto
+    },
+    foreignKey: 'idProduto',
+    constraint: true
+})
+
+Categoria.belongsToMany(Produto, {
+    through: {
+        model: CategoriaProduto
+    },
+    foreignKey: 'idCategoria',
+    constraint: true
+})
+
+module.exports = Produto;
